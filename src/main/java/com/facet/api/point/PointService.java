@@ -49,7 +49,7 @@ public class PointService {
         if (portonePayment instanceof PaidPayment paidPayment) {
 
             // 3.
-            Point point = pointRepository.findById(dto.getPointIdx())
+            Point point = pointRepository.findByIdWithLock(dto.getPointIdx())
                     .orElseThrow(() -> BaseException.from(PAYMENT_NOT_FOUND));
 
             // 이미 충전한 주문이면 조용히 끝낸다 - 돈을 낸 사용자가 오류를 보면 다시 결제할 수 있다
