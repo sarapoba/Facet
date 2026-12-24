@@ -4,7 +4,7 @@ import axios from "axios";
 import PortOne from "@portone/browser-sdk/v2"
 
 const currentPoint = ref(0)
-const totalPoints = ref(0)
+const totalPoints = ref(10000) // 처음에 1만 원 카드가 골라져 있어서 금액도 맞춘다
 const inputPoints = ref(null)
 const PointFilter = ref('price10k')
 const isPaymentProcessing = ref(false) // 중복 결제 방지
@@ -79,8 +79,7 @@ const changePoint = async () => {
       isPaymentProcessing.value = false;
       return;
     }
-    const pointIdx = createRes.data.result.pointIdx;
-    const uniquePaymentId = `imp_${crypto.randomUUID().replace(/-/g, '')}`; // 궁금 이게 뭔지 물어봐야ㅕ함
+    const { pointIdx, paymentId } = createRes.data.result;
 
     // ==========================================================
     // 2. 포트원 실제 결제창 띄우기
@@ -88,7 +87,7 @@ const changePoint = async () => {
     const paymentResponse = await PortOne.requestPayment({
       storeId: "store-6d92075a-fcc0-4920-afaf-b9df41abe7ec",
       channelKey: "channel-key-5d4867e9-7b9c-4530-83f9-cf13dbe67c57", 
-      paymentId: uniquePaymentId, // 백엔드에서 받아온 주문번호 사용
+      paymentId, // 서버가 정한 결제번호 - 다른 번호로 결제하면 충전이 거절된다
       orderName: `Facet 포인트 ${totalPoints.value.toLocaleString()}원 충전`,
       totalAmount: totalPoints.value,
       currency: 'KRW',
@@ -112,12 +111,12 @@ const changePoint = async () => {
 
 
     // 성공 처리
-    if (verifyRes.data.code === 2002 || verifyRes.data.isSuccess) {
+    if (verifyRes.data.success) {
       alert(`${totalPoints.value.toLocaleString()} 포인트가 성공적으로 충전되었습니다! 💎`);
 
     
     // 상태 초기화
-      currentPoint.value += totalPoints.value; 
+      await fetchCurrentPoint() // 서버에 저장된 포인트를 다시 읽는다 - 화면에서 더하면 실제와 어긋날 수 있다
       totalPoints.value = 0; 
       PointFilter.value = '';
     } else {
@@ -200,7 +199,7 @@ onMounted(() => {
             <!-- Option 1 -->
             <label class="relative cursor-pointer">
               <input @click="((PointFilter = 'price10k'), currentPoints())" type="radio" name="point_amount"
-                value="10000" class="hidden point-option" checked />
+                value="10000" class="hidden point-option" :checked="totalPoints === 10000" />
               <div class="point-card p-6 border border-gray-100 rounded-2xl transition-all text-center">
                 <p class="text-sm font-medium text-gray-400 mb-1">10,000 P</p>
                 <p class="text-lg font-bold">₩ 10,000</p>
@@ -209,7 +208,7 @@ onMounted(() => {
             <!-- Option 2 -->
             <label class="relative cursor-pointer">
               <input @click="((PointFilter = 'price50k'), currentPoints())" type="radio" name="point_amount"
-                value="50000" class="hidden point-option" />
+                value="50000" class="hidden point-option" :checked="totalPoints === 50000" />
               <div class="point-card p-6 border border-gray-100 rounded-2xl transition-all text-center">
                 <p class="text-sm font-medium text-gray-400 mb-1">50,000 P</p>
                 <p class="text-lg font-bold">₩ 50,000</p>
@@ -218,7 +217,7 @@ onMounted(() => {
             <!-- Option 3 (Best Value) -->
             <label class="relative cursor-pointer">
               <input @click="((PointFilter = 'price100k'), currentPoints())" type="radio" name="point_amount"
-                value="100000" class="hidden point-option" />
+                value="100000" class="hidden point-option" :checked="totalPoints === 100000" />
               <div
                 class="point-card p-6 border border-gray-100 rounded-2xl transition-all text-center relative overflow-hidden">
                 <div
@@ -232,7 +231,7 @@ onMounted(() => {
             <!-- Option 4 -->
             <label class="relative cursor-pointer">
               <input @click="((PointFilter = 'price500k'), currentPoints())" type="radio" name="point_amount"
-                value="500000" class="hidden point-option" />
+                value="500000" class="hidden point-option" :checked="totalPoints === 500000" />
               <div class="point-card p-6 border border-gray-100 rounded-2xl transition-all text-center">
                 <p class="text-sm font-medium text-gray-400 mb-1">500,000 P</p>
                 <p class="text-lg font-bold">₩ 500,000</p>
@@ -241,7 +240,7 @@ onMounted(() => {
             <!-- Option 5 -->
             <label class="relative cursor-pointer">
               <input @click="((PointFilter = 'price1000k'), currentPoints())" type="radio" name="point_amount"
-                value="1000000" class="hidden point-option" />
+                value="1000000" class="hidden point-option" :checked="totalPoints === 1000000" />
               <div class="point-card p-6 border border-gray-100 rounded-2xl transition-all text-center">
                 <p class="text-sm font-medium text-gray-400 mb-1">1,000,000 P</p>
                 <p class="text-lg font-bold">₩ 1,000,000</p>

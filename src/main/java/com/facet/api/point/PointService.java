@@ -49,23 +49,36 @@ public class PointService {
         if (portonePayment instanceof PaidPayment paidPayment) {
 
             // 3.
-            Point point = pointRepository.findById(dto.getPointIdx())
+            Point point = pointRepository.findByIdWithLock(dto.getPointIdx())
                     .orElseThrow(() -> BaseException.from(PAYMENT_NOT_FOUND));
+
+            // 남의 주문이면 거절한다 - 다른 사람이 낸 돈으로 내 포인트를 올릴 수 있다
+            if (!point.getUser().getIdx().equals(user.getIdx())) {
+                throw BaseException.from(PAYMENT_USER_MISMATCH);
+            }
+
+            // 이 주문의 결제번호가 아니면 거절한다 - 다른 데 쓴 결제를 가져와 또 충전할 수 있다
+            if (!dto.getPaymentId().equals(point.getPgPaymentId())) {
+                throw BaseException.from(PAYMENT_VERIFY_FAIL);
+            }
+
+            // 이미 충전한 주문이면 조용히 끝낸다 - 돈을 낸 사용자가 오류를 보면 다시 결제할 수 있다
+            if (point.isPaid()) {
+                return;
+            }
 
             // 4. 포트원에 실제로 결제된 금액 == 처음에 유저가 충전하겠다고 DB에 적어둔 금액(Amount)
             if (paidPayment.getAmount().getTotal() == point.getAmount()) {
 
                 // 5. DB 결제 상태 업데이트
                 point.setPaid(true);    //  결제 완료 상태로 변경
-                point.setPgPaymentId(dto.getPaymentId());   //  포트원 영수증 기록
                 point.setPaidAt(LocalDateTime.now());       //  결제 승인 시간 기록
 
                 // 6. 유저 포인트 충전
-                User pointUser = userRepository.findById(user.getIdx())
-                        .orElseThrow(() -> BaseException.from(PAYMENT_USER_NOT_FOUND));
-
-                //  기존의 포인트에 결제한 포인트 더하기
-                pointUser.addPoint(point.getAmount());
+                int updated = userRepository.addPoint(user.getIdx(), point.getAmount());
+                if (updated == 0) {
+                    throw BaseException.from(PAYMENT_USER_NOT_FOUND);
+                }
 
             } else {
                 //프론트에서 금액을 조작해서 결제한 경우 여기서 적발

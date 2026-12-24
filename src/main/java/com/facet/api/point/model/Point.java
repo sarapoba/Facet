@@ -32,8 +32,7 @@ public class Point {
     @Column(nullable = false)
     private boolean paid;       //  결제 완료 여부
 
-    @Setter                     // 주문 준비엔 null 검증 후 포트원 고유 번호 업데이트
-    private String pgPaymentId; // 돈이 결제되었음을 증명하는 포트원 영수증 번호
+    private String pgPaymentId; // 주문을 만들 때 서버가 정한 결제번호. 포트원에 이 번호로 결제를 확인한다
 
     @CreatedDate                // 이 데이터가 DB에 INSERT 될 때 시간 저장
     @Column(nullable = false,updatable = false)      // 생성 시 수정 불가

@@ -28,7 +28,8 @@ public class User {
     @ColumnDefault(value="'ROLE_USER'")
     private String role;
 
-    @Column(nullable = false)
+    /** 보유 포인트 - 내 정보를 저장할 때 옛날 값으로 덮어쓰지 않도록 저장에서 뺀다. 바꿀 때는 UserRepository.addPoint를 쓴다 */
+    @Column(nullable = false, updatable = false)
     @Builder.Default
     private Integer point = 0;
 
@@ -43,12 +44,4 @@ public class User {
     @Setter
     @Column(name = "birth_date")
     private LocalDate birthDate;
-
-
-    public void addPoint(Integer amount) {
-        if(this.point == null){
-            this.point = 0;
-        }
-        this.point += amount;
-    }
 }
