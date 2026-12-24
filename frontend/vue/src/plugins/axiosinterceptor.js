@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-    baseURL: "https://www.facet7.kro.kr/api",
+    baseURL: "/api",
     withCredentials: true,
     timeout: 10000,
 })

@@ -68,7 +68,7 @@ const changePoint = async () => {
     // ==========================================================
     // 1. 백엔드에 결제 준비(READY) 요청 
     // ==========================================================
-    const createRes = await axios.post('http://localhost:8080/point/create', {
+    const createRes = await axios.post('/api/point/create', {
       amount: totalPoints.value
     }, {
       withCredentials: true 
@@ -103,7 +103,7 @@ const changePoint = async () => {
   
     // 3. 백엔드에 결제 검증 및 충전 요청
     // ==========================================================
-    const verifyRes = await axios.post('http://localhost:8080/point/verify', {
+    const verifyRes = await axios.post('/api/point/verify', {
       paymentId: paymentResponse.paymentId, 
       pointIdx: pointIdx 
     }, {
@@ -142,7 +142,7 @@ const changePoint = async () => {
 const fetchCurrentPoint = async () => {
   try {
     // 💡 주의: 아래 주소는 회원님의 실제 '유저 정보 조회 API' 주소로 변경하셔야 합니다! (예: /user/info, /user/mypage 등)
-    const res = await axios.get('http://localhost:8080/point/current', {
+    const res = await axios.get('/api/point/current', {
       withCredentials: true
     });
 

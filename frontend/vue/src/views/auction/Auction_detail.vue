@@ -179,7 +179,7 @@ const sendBid = async () => {
 // 웹소켓
 const connectWebSocket = () => {
   const ws = new Client({
-    brokerURL: 'wss://www.facet7.kro.kr/api/ws',
+    brokerURL: `ws://${window.location.host}/ws`,
   })
   socket.value = ws
 

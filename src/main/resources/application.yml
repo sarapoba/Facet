@@ -1,11 +1,11 @@
 server:
-  port: 442
+  port: ${SERVER_PORT:8080}
   error:
     whitelabel:
       enabled: false  # 기본 whitelabel 에러 페이지 비활성화
     path: /error
   ssl:
-    enabled: true
+    enabled: ${SSL_ENABLED:false}
     key-store: file:./keystore.p12
     key-store-type: "PKCS12"
     key-store-password: qwer1234
@@ -43,6 +43,8 @@ management:
       application: ${spring.application.name}
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
   security:
     oauth2:
       client:
