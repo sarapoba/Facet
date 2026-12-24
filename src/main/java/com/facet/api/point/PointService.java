@@ -52,6 +52,11 @@ public class PointService {
             Point point = pointRepository.findByIdWithLock(dto.getPointIdx())
                     .orElseThrow(() -> BaseException.from(PAYMENT_NOT_FOUND));
 
+            // 남의 주문이면 거절한다 - 다른 사람이 낸 돈으로 내 포인트를 올릴 수 있다
+            if (!point.getUser().getIdx().equals(user.getIdx())) {
+                throw BaseException.from(PAYMENT_USER_MISMATCH);
+            }
+
             // 이 주문의 결제번호가 아니면 거절한다 - 다른 데 쓴 결제를 가져와 또 충전할 수 있다
             if (!dto.getPaymentId().equals(point.getPgPaymentId())) {
                 throw BaseException.from(PAYMENT_VERIFY_FAIL);
