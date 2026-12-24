@@ -52,6 +52,11 @@ public class PointService {
             Point point = pointRepository.findById(dto.getPointIdx())
                     .orElseThrow(() -> BaseException.from(PAYMENT_NOT_FOUND));
 
+            // 이미 충전한 주문이면 조용히 끝낸다 - 돈을 낸 사용자가 오류를 보면 다시 결제할 수 있다
+            if (point.isPaid()) {
+                return;
+            }
+
             // 4. 포트원에 실제로 결제된 금액 == 처음에 유저가 충전하겠다고 DB에 적어둔 금액(Amount)
             if (paidPayment.getAmount().getTotal() == point.getAmount()) {
 
