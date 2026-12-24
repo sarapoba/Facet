@@ -66,11 +66,10 @@ public class PointService {
                 point.setPaidAt(LocalDateTime.now());       //  결제 승인 시간 기록
 
                 // 6. 유저 포인트 충전
-                User pointUser = userRepository.findById(user.getIdx())
-                        .orElseThrow(() -> BaseException.from(PAYMENT_USER_NOT_FOUND));
-
-                //  기존의 포인트에 결제한 포인트 더하기
-                pointUser.addPoint(point.getAmount());
+                int updated = userRepository.addPoint(user.getIdx(), point.getAmount());
+                if (updated == 0) {
+                    throw BaseException.from(PAYMENT_USER_NOT_FOUND);
+                }
 
             } else {
                 //프론트에서 금액을 조작해서 결제한 경우 여기서 적발

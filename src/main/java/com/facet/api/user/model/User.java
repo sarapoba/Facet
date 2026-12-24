@@ -43,12 +43,4 @@ public class User {
     @Setter
     @Column(name = "birth_date")
     private LocalDate birthDate;
-
-
-    public void addPoint(Integer amount) {
-        if(this.point == null){
-            this.point = 0;
-        }
-        this.point += amount;
-    }
 }
