@@ -52,6 +52,11 @@ public class PointService {
             Point point = pointRepository.findByIdWithLock(dto.getPointIdx())
                     .orElseThrow(() -> BaseException.from(PAYMENT_NOT_FOUND));
 
+            // 이 주문의 결제번호가 아니면 거절한다 - 다른 데 쓴 결제를 가져와 또 충전할 수 있다
+            if (!dto.getPaymentId().equals(point.getPgPaymentId())) {
+                throw BaseException.from(PAYMENT_VERIFY_FAIL);
+            }
+
             // 이미 충전한 주문이면 조용히 끝낸다 - 돈을 낸 사용자가 오류를 보면 다시 결제할 수 있다
             if (point.isPaid()) {
                 return;
@@ -62,7 +67,6 @@ public class PointService {
 
                 // 5. DB 결제 상태 업데이트
                 point.setPaid(true);    //  결제 완료 상태로 변경
-                point.setPgPaymentId(dto.getPaymentId());   //  포트원 영수증 기록
                 point.setPaidAt(LocalDateTime.now());       //  결제 승인 시간 기록
 
                 // 6. 유저 포인트 충전

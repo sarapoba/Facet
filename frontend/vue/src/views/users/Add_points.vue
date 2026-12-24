@@ -79,8 +79,7 @@ const changePoint = async () => {
       isPaymentProcessing.value = false;
       return;
     }
-    const pointIdx = createRes.data.result.pointIdx;
-    const uniquePaymentId = `imp_${crypto.randomUUID().replace(/-/g, '')}`; // 궁금 이게 뭔지 물어봐야ㅕ함
+    const { pointIdx, paymentId } = createRes.data.result;
 
     // ==========================================================
     // 2. 포트원 실제 결제창 띄우기
@@ -88,7 +87,7 @@ const changePoint = async () => {
     const paymentResponse = await PortOne.requestPayment({
       storeId: "store-6d92075a-fcc0-4920-afaf-b9df41abe7ec",
       channelKey: "channel-key-5d4867e9-7b9c-4530-83f9-cf13dbe67c57", 
-      paymentId: uniquePaymentId, // 백엔드에서 받아온 주문번호 사용
+      paymentId, // 서버가 정한 결제번호 - 다른 번호로 결제하면 충전이 거절된다
       orderName: `Facet 포인트 ${totalPoints.value.toLocaleString()}원 충전`,
       totalAmount: totalPoints.value,
       currency: 'KRW',
